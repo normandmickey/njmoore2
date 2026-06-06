@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}njmoore2{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="shell-header">
+    <div class="shell-inner">
+      <a class="brand" href="/">njmoore2</a>
+      <nav class="shell-nav">
+        {% if request.user.is_authenticated %}
+
+        <a href="/reports/">Reports</a>
+        <a href="/api/">API</a>
+        <a href="/admin/">Admin</a>
+        <a href="/health/">Health</a>
+        <form method="post" action="/logout/" class="logout-form">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+        {% else %}
+        <a href="/login/">Login</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="shell-main">
+    <div class="shell-inner">
+      {% if messages %}
+      <div class="flash-stack">
+        {% for message in messages %}
+        <div class="flash {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+{% if request.user.is_authenticated %}
+  <div id="saasclaw-copilot-shell" style="position:fixed;right:24px;bottom:24px;z-index:2147483000;display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+    <iframe id="saasclaw-copilot-frame" title="AI Copilot" loading="lazy" style="display:none;width:min(420px, calc(100vw - 32px));height:min(700px, calc(100vh - 110px));border:1px solid rgba(148,163,184,0.16);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,0.28);background:#0d1728;"></iframe>
+    <button type="button" id="saasclaw-copilot-toggle" aria-expanded="false" style="border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(135deg, #5ea3ff, #7c5cff);color:#fff;font:700 14px Inter, system-ui, sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(94,163,255,0.35);">AI Copilot</button>
+  </div>
+  <script>
+    (function () {
+      const toggle = document.getElementById('saasclaw-copilot-toggle');
+      const frame = document.getElementById('saasclaw-copilot-frame');
+      if (!toggle || !frame) return;
+      let loaded = false;
+      let didLoad = false;
+      frame.addEventListener('load', function () {
+        didLoad = true;
+      });
+      toggle.addEventListener('click', function () {
+        const open = frame.style.display !== 'none';
+        if (!open && !loaded) {
+          didLoad = false;
+          frame.src = '/chat/?embedded=1';
+          loaded = true;
+          window.setTimeout(function () {
+            if (!didLoad) {
+              window.location.href = '/chat/';
+            }
+          }, 1800);
+        }
+        frame.style.display = open ? 'none' : 'block';
+        toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    })();
+  </script>
+{% endif %}
+</body>
+</html>
